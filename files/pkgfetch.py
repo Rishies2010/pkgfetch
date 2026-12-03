@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import shutil
@@ -54,7 +53,7 @@ def main():
     destination = PACKAGES_DIR / str(index)
     destination.mkdir()
 
-    print(f"[pkgfetch] Creating package {index}")
+    print(f"Creating package {index}")
 
     # Collect ELF applications
     elf_files = sorted(SOURCE.glob("*/*.elf"))
@@ -71,7 +70,7 @@ def main():
         shutil.copy2(elf, target)
         package_names.append(name)
 
-        print(f"[pkgfetch] Added application: {name}")
+        print(f"Added application: {name}")
 
     # Collect additional resources
     additional_files = read_config()
@@ -86,16 +85,16 @@ def main():
         if not source.is_file():
             raise FileNotFoundError(f"Missing resource: {source}")
 
-        target = destination / source.name
+        target = destination / f"{source.name}.txt"
 
         if target.exists():
             raise FileExistsError(f"Duplicate package filename: {target.name}")
 
         shutil.copy2(source, target)
 
-        available_files.append((source.name, description))
+        available_files.append((target.name, description))
 
-        print(f"[pkgfetch] Added resource: {source.name}")
+        print(f"Added resource: {target.name}")
 
     # Generate package manifest
     package_names.sort()
@@ -120,10 +119,10 @@ def main():
 
     (destination / "list.txt.txt").write_text(manifest)
 
-    print(f"\n[pkgfetch] Package {index} generated successfully!")
-    print(f"[pkgfetch] Location: {destination}")
-    print(f"[pkgfetch] Applications: {len(package_names)}")
-    print(f"[pkgfetch] Additional files: {len(available_files)}")
+    print(f"\nPackage {index} generated successfully!")
+    print(f"Location: {destination}")
+    print(f"Applications: {len(package_names)}")
+    print(f"Additional files: {len(available_files)}")
 
 
 if __name__ == "__main__":
